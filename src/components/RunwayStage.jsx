@@ -17,82 +17,6 @@ export default function RunwayStage({
   const pointerStartRef = useRef(null);
   const dragMovedRef = useRef(false);
   const wheelLockRef = useRef(false);
-  const dockRef = useRef(null);
-  const [hoveredThumb, setHoveredThumb] = useState(null);
-  const [dockCursorX, setDockCursorX] = useState(null);
-  const [poppedIdx, setPoppedIdx] = useState(null);
-  const thumbRefs = useRef([]);
-
-  const triggerOrbClick = (idx) => {
-    setPoppedIdx(idx);
-    onGoToLook(idx);
-    setTimeout(() => setPoppedIdx((cur) => (cur === idx ? null : cur)), 520);
-  };
-
-  const handleDockMouseMove = (e) => {
-    if (!dockRef.current) return;
-    const rect = dockRef.current.getBoundingClientRect();
-    setDockCursorX(e.clientX - rect.left);
-  };
-
-  const handleDockMouseLeave = () => {
-    setDockCursorX(null);
-    setHoveredThumb(null);
-  };
-
-  const getOrbMetrics = (idx, isActive) => {
-    const activeDist = Math.abs(idx - activeIndex);
-    let scale = 1;
-    let liftY = 0;
-    let rotY = 0;
-    let padX = 0;
-    let zIndex = 5;
-
-    // Gentle resting 3D arc around active look (zero overlapping orbs!)
-    if (isActive) {
-      scale = 1.24;
-      liftY = -9;
-      padX = 8;
-      zIndex = 30;
-    } else if (activeDist === 1) {
-      scale = 1.03;
-      liftY = -2.5;
-      rotY = idx < activeIndex ? 11 : -11;
-      padX = 2;
-      zIndex = 16;
-    } else if (activeDist === 2) {
-      scale = 0.97;
-      liftY = -0.5;
-      rotY = idx < activeIndex ? 15 : -15;
-      zIndex = 10;
-    } else {
-      scale = 0.93;
-      rotY = idx < activeIndex ? 18 : -18;
-      zIndex = 6;
-    }
-
-    // Live magnetic macOS-style 3D wave when hovering across dock
-    if (dockCursorX !== null && thumbRefs.current[idx] && dockRef.current) {
-      const dockRect = dockRef.current.getBoundingClientRect();
-      const elRect = thumbRefs.current[idx].getBoundingClientRect();
-      const center = elRect.left - dockRect.left + elRect.width / 2;
-      const dist = center - dockCursorX;
-      const sigma = 64;
-      const wave = Math.exp(-(dist * dist) / (2 * sigma * sigma));
-      scale = Math.max(scale, 0.95 + wave * 0.36);
-      liftY = Math.min(liftY, -(wave * 13));
-      rotY = Math.max(-18, Math.min(18, -(dist / 92) * 15));
-      padX = Math.max(padX, wave * 9);
-      zIndex = Math.max(zIndex, Math.round(wave * 34) + 5);
-    }
-
-    return {
-      transform: `perspective(900px) translate3d(0, ${liftY.toFixed(1)}px, 0) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`,
-      padX,
-      zIndex,
-      liftY,
-    };
-  };
 
   // Dual crossfading background gradients
   const [bgState, setBgState] = useState(() => {
@@ -149,7 +73,7 @@ export default function RunwayStage({
 
   const handlePointerDown = (e) => {
     if (drawerOpen || e.button !== 0) return;
-    if (e.target.closest('.thumb-bar, .hotspot-pin, .mobile-shop-btn')) return;
+    if (e.target.closest('.hotspot-pin, .mobile-shop-btn')) return;
     pointerStartRef.current = { x: e.clientX, y: e.clientY };
     dragMovedRef.current = false;
   };
@@ -273,12 +197,59 @@ export default function RunwayStage({
                   idx === showPinsLookIdx && !drawerOpen ? 'show-pins' : ''
                 }`}
               >
+                {/* Multi-layer photorealistic studio floor shadow rig */}
                 <div
                   aria-hidden="true"
-                  className={`look-shadow pointer-events-none absolute bottom-[0.8%] left-1/2 h-[4.2%] w-[54%] -translate-x-1/2 rounded-full ${
+                  className={`look-shadow-rig pointer-events-none absolute inset-0 ${
                     isZoomed ? 'opacity-0' : 'opacity-100'
                   }`}
-                />
+                >
+                  {/* 1. True silhouette directional studio cast shadow */}
+                  <img
+                    src={look.modelImage}
+                    alt=""
+                    width={900}
+                    height={1350}
+                    decoding="async"
+                    className="look-cast-shadow pointer-events-none absolute inset-0 h-full w-full object-contain object-bottom"
+                  />
+
+                  {/* 2. Wide diffused studio floor ambient occlusion puddle */}
+                  <div
+                    className="look-ambient-shadow pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full"
+                    style={{
+                      bottom: `${Math.max(0.2, Math.min(...look.feet.map((f) => f.bot)) - 1.1)}%`,
+                    }}
+                  />
+
+                  {/* 3. Per-shoe tight contact AO shadows anchored flush to shoe soles */}
+                  {look.feet.map((foot, fIdx) => (
+                    <React.Fragment key={fIdx}>
+                      <span
+                        className={`look-shoe-ao pointer-events-none absolute -translate-x-1/2 rounded-full ${
+                          foot.lifted ? 'is-lifted' : ''
+                        }`}
+                        style={{
+                          left: `${foot.x}%`,
+                          bottom: `${foot.lifted ? foot.bot - 1.55 : foot.bot + 0.12}%`,
+                          width: `${foot.w * (foot.lifted ? 1.28 : 1.08)}%`,
+                          opacity: foot.op * 0.72,
+                        }}
+                      />
+                      <span
+                        className={`look-shoe-contact pointer-events-none absolute -translate-x-1/2 rounded-full ${
+                          foot.lifted ? 'is-lifted' : ''
+                        }`}
+                        style={{
+                          left: `${foot.x}%`,
+                          bottom: `${foot.lifted ? foot.bot - 1.15 : foot.bot + 0.34}%`,
+                          width: `${foot.w * (foot.lifted ? 0.86 : 0.82)}%`,
+                          opacity: foot.op,
+                        }}
+                      />
+                    </React.Fragment>
+                  ))}
+                </div>
 
                 <div
                   className="look-figure-zoom relative h-full w-full"
@@ -360,7 +331,7 @@ export default function RunwayStage({
         </div>
 
         {/* Bottom-left editorial copy */}
-        <div className="stage-copy pointer-events-none absolute bottom-[104px] left-[20px] z-35 max-w-[215px] md:bottom-[clamp(18px,3.2vh,36px)] md:left-[clamp(22px,3vw,48px)] md:max-w-none">
+        <div className="stage-copy pointer-events-none absolute bottom-[32px] left-[20px] z-35 max-w-[215px] md:bottom-[clamp(24px,3.8vh,40px)] md:left-[clamp(22px,3vw,48px)] md:max-w-none">
           <h1 className="mb-1.5 text-[21px] font-medium leading-[1.08] tracking-[-0.035em] text-ink md:text-[clamp(24px,2.55vw,38px)]">
             Nine looks, one floor.
           </h1>
@@ -377,167 +348,12 @@ export default function RunwayStage({
           type="button"
           id="mobileShopBtn"
           onClick={() => onOpenDrawer()}
-          className={`mobile-shop-btn absolute right-5 bottom-[114px] z-36 inline-flex h-11 items-center justify-center bg-ink px-[18px] text-[13px] font-medium text-drawer-ink transition-opacity md:hidden ${
+          className={`mobile-shop-btn absolute right-5 bottom-[36px] z-36 inline-flex h-11 items-center justify-center bg-ink px-[18px] text-[13px] font-medium text-drawer-ink transition-opacity md:hidden ${
             drawerOpen ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
           Shop this look
         </button>
-
-        {/* Floating 3D round glass orb dock */}
-        <div
-          aria-label="Look selector"
-          className="thumb-bar thumb-dock absolute bottom-[18px] left-1/2 z-38 flex w-[calc(100%-20px)] max-w-fit -translate-x-1/2 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 md:bottom-[clamp(18px,3vh,32px)] md:w-auto md:gap-2.5 md:px-3 md:py-2"
-        >
-          {/* Ambient floor glow tinted with active look */}
-          <div
-            aria-hidden="true"
-            className="dock-ambient-glow pointer-events-none absolute -inset-x-6 -bottom-3 h-8 rounded-full opacity-55 blur-xl"
-            style={{ background: activeLook.wordColor }}
-          />
-
-          <button
-            type="button"
-            id="prevLookBtn"
-            aria-label="Previous look"
-            onClick={() => triggerOrbClick((activeIndex - 1 + looks.length) % looks.length)}
-            className="dock-arrow group relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink md:h-10 md:w-10"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 18 18"
-              fill="none"
-              aria-hidden="true"
-              className="transition-transform duration-250 group-hover:-translate-x-0.5"
-            >
-              <path
-                d="M11.5 3.75L6.25 9L11.5 14.25"
-                stroke="currentColor"
-                strokeWidth="1.65"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-
-          <div
-            ref={dockRef}
-            role="tablist"
-            aria-label="Looks 01 to 09"
-            onMouseMove={handleDockMouseMove}
-            onMouseLeave={handleDockMouseLeave}
-            className="thumb-strip relative z-10 flex h-[50px] items-center gap-[5px] px-1 md:h-[62px] md:gap-[12px] md:px-2.5"
-          >
-            {looks.map((look, idx) => {
-              const isActive = idx === activeIndex;
-              const isHovered = hoveredThumb === idx;
-              const orbStyle = getOrbMetrics(idx, isActive);
-              const showTag = isHovered && !isActive;
-
-              return (
-                <div
-                  key={look.id}
-                  ref={(el) => {
-                    thumbRefs.current[idx] = el;
-                  }}
-                  className="orb-slot relative flex items-center justify-center"
-                  style={{
-                    zIndex: isHovered ? 50 : orbStyle.zIndex,
-                    paddingLeft: `${orbStyle.padX.toFixed(1)}px`,
-                    paddingRight: `${orbStyle.padX.toFixed(1)}px`,
-                  }}
-                >
-                  {/* Floating micro tooltip sitting cleanly above lifted orb */}
-                  <span
-                    aria-hidden="true"
-                    className={`dock-orb-tooltip pointer-events-none absolute -top-[48px] left-1/2 z-60 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-[10px] font-medium tracking-[-0.01em] text-white shadow-[0_8px_20px_rgba(20,19,21,0.3)] ${
-                      showTag ? 'is-shown' : ''
-                    }`}
-                  >
-                    {look.id} · {look.word}
-                  </span>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    aria-label={`Look ${look.id}: ${look.word}`}
-                    data-idx={idx}
-                    onClick={() => triggerOrbClick(idx)}
-                    onMouseEnter={() => setHoveredThumb(idx)}
-                    onFocus={() => setHoveredThumb(idx)}
-                    onBlur={() => setHoveredThumb(null)}
-                    style={{
-                      transform: orbStyle.transform,
-                      '--orb-tint': look.thumbBg,
-                      '--orb-accent': look.wordColor,
-                    }}
-                    className={`thumb-orb relative flex items-center justify-center rounded-full ${
-                      isActive ? 'is-active' : ''
-                    } ${poppedIdx === idx ? 'is-pop' : ''}`}
-                  >
-                    {/* Inner clipped 3D sphere portrait framing face + outfit clearly */}
-                    <span className="orb-surface absolute inset-0 overflow-hidden rounded-full">
-                      <img
-                        src={look.modelImage}
-                        alt=""
-                        width={96}
-                        height={144}
-                        className="pointer-events-none block h-[210%] w-full translate-y-[4%] object-cover object-top"
-                      />
-                      {/* Specular curved 3D glass dome highlight */}
-                      <span aria-hidden="true" className="orb-gloss pointer-events-none absolute inset-0 rounded-full" />
-                    </span>
-
-                    {/* Number micro-chip sitting cleanly on upper-right rim */}
-                    <span
-                      aria-hidden="true"
-                      className={`orb-num pointer-events-none absolute -top-[3px] -right-[3px] z-20 grid place-items-center rounded-full text-[7.5px] font-semibold leading-none tracking-[-0.02em] ${
-                        isActive ? 'is-active' : ''
-                      }`}
-                    >
-                      {look.id}
-                    </span>
-
-                    {/* Active subtle grounded pill bar directly below orb */}
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="orb-active-dot pointer-events-none absolute -bottom-[7px] left-1/2 h-[3px] w-3.5 -translate-x-1/2 rounded-full bg-ink"
-                      />
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            id="nextLookBtn"
-            aria-label="Next look"
-            onClick={() => triggerOrbClick((activeIndex + 1) % looks.length)}
-            className="dock-arrow group relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink md:h-10 md:w-10"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 18 18"
-              fill="none"
-              aria-hidden="true"
-              className="transition-transform duration-250 group-hover:translate-x-0.5"
-            >
-              <path
-                d="M6.5 3.75L11.75 9L6.5 14.25"
-                stroke="currentColor"
-                strokeWidth="1.65"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
       </div>
     </main>
   );

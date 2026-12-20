@@ -20,6 +20,10 @@ export const LOOKS = [
     accentHover: '#c7d0f0',
     thumbBg: '#cbd3e8',
     modelImage: asset('assets/models/model_01.png'),
+    feet: [
+      { x: 39.1, w: 12.0, bot: 2.35, op: 1.0 },
+      { x: 60.3, w: 12.2, bot: 2.35, op: 1.0 },
+    ],
     items: [
       {
         id: 'denim-jacket',
@@ -77,6 +81,10 @@ export const LOOKS = [
     accentHover: '#dfd3be',
     thumbBg: '#ddd2c1',
     modelImage: asset('assets/models/model_02.png'),
+    feet: [
+      { x: 39.2, w: 12.2, bot: 2.35, op: 1.0 },
+      { x: 59.5, w: 12.0, bot: 2.35, op: 1.0 },
+    ],
     items: [
       {
         id: 'knit-sweater',
@@ -134,6 +142,10 @@ export const LOOKS = [
     accentHover: '#e5d4b1',
     thumbBg: '#e4d4b7',
     modelImage: asset('assets/models/model_03.png'),
+    feet: [
+      { x: 40.1, w: 12.0, bot: 2.55, op: 0.96 },
+      { x: 62.5, w: 13.0, bot: 2.35, op: 1.0 },
+    ],
     items: [
       {
         id: 'ochre-sweater',
@@ -191,6 +203,10 @@ export const LOOKS = [
     accentHover: '#cbdbe5',
     thumbBg: '#d5e2e9',
     modelImage: asset('assets/models/model_04.png'),
+    feet: [
+      { x: 35.0, w: 18.0, bot: 2.75, op: 0.95 },
+      { x: 55.5, w: 11.4, bot: 2.48, op: 1.0 },
+    ],
     items: [
       {
         id: 'ice-blouson',
@@ -248,6 +264,10 @@ export const LOOKS = [
     accentHover: '#cfd7b8',
     thumbBg: '#d4dac3',
     modelImage: asset('assets/models/model_05.png'),
+    feet: [
+      { x: 38.5, w: 12.6, bot: 2.35, op: 1.0 },
+      { x: 61.7, w: 12.6, bot: 2.35, op: 1.0 },
+    ],
     items: [
       {
         id: 'olive-hoodie',
@@ -305,6 +325,10 @@ export const LOOKS = [
     accentHover: '#d3d6d5',
     thumbBg: '#d8dbda',
     modelImage: asset('assets/models/model_06.png'),
+    feet: [
+      { x: 39.7, w: 12.6, bot: 2.42, op: 1.0 },
+      { x: 59.4, w: 12.5, bot: 2.35, op: 1.0 },
+    ],
     items: [
       {
         id: 'chalk-sweatshirt',
@@ -362,6 +386,10 @@ export const LOOKS = [
     accentHover: '#ccd4f5',
     thumbBg: '#c9d2f0',
     modelImage: asset('assets/models/model_07.png'),
+    feet: [
+      { x: 43.7, w: 12.8, bot: 2.35, op: 1.0 },
+      { x: 56.9, w: 11.6, bot: 5.55, op: 0.56, lifted: true },
+    ],
     items: [
       {
         id: 'cobalt-rib-knit',
@@ -419,6 +447,10 @@ export const LOOKS = [
     accentHover: '#c7d4e1',
     thumbBg: '#cbd5e0',
     modelImage: asset('assets/models/model_08.png'),
+    feet: [
+      { x: 38.9, w: 11.2, bot: 2.35, op: 1.0 },
+      { x: 59.1, w: 12.2, bot: 2.42, op: 1.0 },
+    ],
     items: [
       {
         id: 'wash-fleece',
@@ -476,6 +508,10 @@ export const LOOKS = [
     accentHover: '#e2c5bc',
     thumbBg: '#e2c7bf',
     modelImage: asset('assets/models/model_09.png'),
+    feet: [
+      { x: 37.9, w: 12.2, bot: 2.35, op: 1.0 },
+      { x: 61.1, w: 11.8, bot: 2.35, op: 1.0 },
+    ],
     items: [
       {
         id: 'rust-bomber',

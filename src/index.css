@@ -170,11 +170,11 @@ body.drawer-open .stage-word {
 /* 3D depth-of-field runway slides */
 .look-slide {
   position: absolute;
-  bottom: 11.2vh;
+  bottom: 5.5vh;
   left: 50%;
-  height: clamp(320px, 79vh, 820px);
+  height: clamp(340px, 84vh, 880px);
   aspect-ratio: 2 / 3;
-  margin-left: calc(clamp(320px, 79vh, 820px) * -0.333333);
+  margin-left: calc(clamp(340px, 84vh, 880px) * -0.333333);
   transform-origin: center bottom;
   transition:
     transform var(--dur-slide) var(--ease-expo),
@@ -280,17 +280,94 @@ body.drawer-open .look-slide[data-pos="2"] {
   transform: translate3d(42vw, -2vh, 0) scale(0.84);
 }
 
-.look-shadow {
-  background: radial-gradient(ellipse at center, rgba(20, 19, 21, 0.28) 0%, rgba(20, 19, 21, 0.11) 46%, transparent 74%);
-  filter: blur(4px);
+/* Multi-layer photorealistic studio infinity-cove shadows */
+.look-shadow-rig {
   transition: opacity 420ms ease;
+  z-index: 0;
 }
 
-.look-slide.is-zoomed .look-shadow {
+.look-slide.is-zoomed .look-shadow-rig {
   opacity: 0;
 }
 
+.look-cast-shadow {
+  transform-origin: 48% 96.9%;
+  transform: translate3d(1.8%, -0.2%, 0) skewX(-22deg) scaleY(-0.20);
+  filter: brightness(0) blur(7.5px);
+  opacity: 0.15;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.48) 30%,
+    rgba(0, 0, 0, 0.12) 62%,
+    transparent 90%
+  );
+  mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.48) 30%,
+    rgba(0, 0, 0, 0.12) 62%,
+    transparent 90%
+  );
+}
+
+.look-ambient-shadow {
+  width: 58%;
+  height: 5.0%;
+  background: radial-gradient(
+    ellipse at 52% 48%,
+    rgba(16, 15, 22, 0.22) 0%,
+    rgba(16, 15, 22, 0.11) 44%,
+    rgba(16, 15, 22, 0.03) 72%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  mix-blend-mode: multiply;
+}
+
+.look-shoe-ao {
+  height: 1.95%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(14, 13, 20, 0.36) 0%,
+    rgba(14, 13, 20, 0.16) 52%,
+    transparent 100%
+  );
+  filter: blur(3.6px);
+  mix-blend-mode: multiply;
+}
+
+.look-shoe-ao.is-lifted {
+  height: 2.5%;
+  filter: blur(7px);
+}
+
+.look-shoe-contact {
+  height: 0.92%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 9, 14, 0.72) 0%,
+    rgba(12, 11, 18, 0.38) 58%,
+    transparent 100%
+  );
+  filter: blur(1.2px);
+  mix-blend-mode: multiply;
+}
+
+.look-shoe-contact.is-lifted {
+  height: 1.5%;
+  filter: blur(4.5px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(12, 11, 18, 0.32) 0%,
+    rgba(14, 13, 20, 0.12) 58%,
+    transparent 100%
+  );
+}
+
 .look-figure-zoom {
+  z-index: 1;
   transition: transform var(--dur-zoom) var(--ease-expo);
   will-change: transform;
 }
@@ -368,208 +445,6 @@ body.drawer-open .stage-copy {
   opacity: 0;
   transform: translateY(16px);
   pointer-events: none;
-}
-
-/* ===========================
-   3D FLOATING GLASS ORB DOCK
-   =========================== */
-.thumb-bar {
-  transition: opacity 360ms ease, transform 520ms var(--ease-expo);
-}
-
-body.drawer-open .thumb-bar {
-  opacity: 0;
-  transform: translate(-50%, 30px) scale(0.92);
-  pointer-events: none;
-}
-
-.thumb-dock {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.56) 0%,
-    rgba(255, 255, 255, 0.30) 100%
-  );
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1.5px 2px rgba(20, 19, 21, 0.06),
-    0 20px 44px -14px rgba(20, 19, 21, 0.22),
-    0 6px 14px -4px rgba(20, 19, 21, 0.1);
-}
-
-.dock-ambient-glow {
-  transition: background-color 640ms var(--ease-expo);
-}
-
-.dock-arrow {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(244, 243, 240, 0.62) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 4px 10px -2px rgba(20, 19, 21, 0.14),
-    0 1px 2px rgba(20, 19, 21, 0.08);
-  transition:
-    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 220ms ease,
-    background 220ms ease;
-}
-
-.dock-arrow:hover {
-  transform: translateY(-2px) scale(1.06);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 10px 20px -6px rgba(20, 19, 21, 0.22),
-    0 2px 4px rgba(20, 19, 21, 0.08);
-}
-
-.dock-arrow:active {
-  transform: translateY(1px) scale(0.92);
-  box-shadow:
-    inset 0 2px 4px rgba(20, 19, 21, 0.12),
-    0 2px 5px rgba(20, 19, 21, 0.1);
-}
-
-.thumb-strip {
-  transform-style: preserve-3d;
-}
-
-.orb-slot {
-  transition: padding 340ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes orbPop {
-  0% {
-    filter: brightness(1);
-  }
-  38% {
-    filter: brightness(1.08);
-  }
-  100% {
-    filter: brightness(1);
-  }
-}
-
-@keyframes orbSheen {
-  0% {
-    transform: translateX(-120%) skewX(-22deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.75;
-  }
-  100% {
-    transform: translateX(180%) skewX(-22deg);
-    opacity: 0;
-  }
-}
-
-@keyframes orbFloatDot {
-  0%, 100% {
-    transform: translateX(-50%) scaleX(1);
-    opacity: 0.92;
-  }
-  50% {
-    transform: translateX(-50%) scaleX(0.8);
-    opacity: 0.62;
-  }
-}
-
-.thumb-orb {
-  width: 42px;
-  height: 42px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition:
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 340ms var(--ease-expo);
-  box-shadow:
-    0 8px 16px -5px rgba(20, 19, 21, 0.26),
-    0 2px 5px -1px rgba(20, 19, 21, 0.12);
-}
-
-.thumb-orb.is-active {
-  box-shadow:
-    0 0 0 1.5px rgba(20, 19, 21, 0.9),
-    0 18px 28px -8px rgba(20, 19, 21, 0.34),
-    0 6px 14px -3px rgba(20, 19, 21, 0.16);
-}
-
-.thumb-orb.is-pop {
-  animation: orbPop 480ms var(--ease-expo);
-}
-
-.orb-surface {
-  background: radial-gradient(
-    circle at 32% 24%,
-    color-mix(in srgb, #ffffff 55%, var(--orb-tint)) 0%,
-    var(--orb-tint) 58%,
-    color-mix(in srgb, var(--orb-accent) 72%, #141315 16%) 100%
-  );
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow:
-    inset 0 2px 5px rgba(255, 255, 255, 0.72),
-    inset 0 -4px 8px rgba(20, 19, 21, 0.16);
-}
-
-.thumb-orb.is-active .orb-surface {
-  border: 2px solid #ffffff;
-  box-shadow:
-    inset 0 2px 6px rgba(255, 255, 255, 0.85),
-    inset 0 -5px 10px rgba(20, 19, 21, 0.18);
-}
-
-.orb-gloss {
-  background:
-    radial-gradient(ellipse 68% 38% at 36% 16%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.08) 55%, transparent 100%),
-    radial-gradient(ellipse 52% 28% at 62% 94%, rgba(255, 255, 255, 0.25) 0%, transparent 100%);
-}
-
-.thumb-orb.is-pop .orb-surface::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.75) 50%, transparent 100%);
-  animation: orbSheen 520ms var(--ease-expo) forwards;
-  pointer-events: none;
-}
-
-.orb-num {
-  width: 15px;
-  height: 15px;
-  background: rgba(255, 255, 255, 0.92);
-  color: rgba(20, 19, 21, 0.72);
-  border: 1px solid rgba(20, 19, 21, 0.08);
-  box-shadow: 0 2px 5px rgba(20, 19, 21, 0.14);
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 220ms ease, color 220ms ease;
-}
-
-.orb-num.is-active {
-  background: var(--color-ink);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.9);
-  transform: scale(1.1);
-}
-
-.orb-active-dot {
-  animation: orbFloatDot 2.8s ease-in-out infinite;
-  box-shadow: 0 2px 6px rgba(20, 19, 21, 0.25);
-}
-
-.dock-orb-tooltip {
-  opacity: 0;
-  transform: translate(-50%, 6px) scale(0.9);
-  transition: opacity 200ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.dock-orb-tooltip.is-shown {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
 }
 
 /* Right split drawer */
@@ -676,9 +551,9 @@ body.drawer-open .look-drawer {
   }
 
   .look-slide {
-    bottom: 24.5vh;
-    height: clamp(290px, 55vh, 470px);
-    margin-left: calc(clamp(290px, 55vh, 470px) * -0.333333);
+    bottom: 18vh;
+    height: clamp(300px, 60vh, 520px);
+    margin-left: calc(clamp(300px, 60vh, 520px) * -0.333333);
   }
 
   .look-slide[data-pos="-1"] {
@@ -700,34 +575,6 @@ body.drawer-open .look-drawer {
   .look-slide[data-pos="0"] .hotspot-pin {
     opacity: 1;
     pointer-events: auto;
-  }
-
-  .thumb-orb {
-    width: 24px;
-    height: 24px;
-  }
-
-  .orb-slot {
-    padding-left: 1px !important;
-    padding-right: 1px !important;
-  }
-
-  .orb-num {
-    width: 11px;
-    height: 11px;
-    font-size: 6px;
-    top: -4px;
-    right: -3px;
-  }
-
-  .orb-active-dot {
-    bottom: -6px;
-    width: 10px;
-    height: 3px;
-  }
-
-  .dock-orb-tooltip {
-    display: none;
   }
 
   .look-drawer {
